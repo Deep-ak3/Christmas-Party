@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Table Manager</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --border-color: #ddd;
+            --status-green: #d4edda;
+            --status-green-text: #155724;
+            --status-yellow: #fff3cd;
+            --status-yellow-text: #856404;
+            --status-red: #f8d7da;
+            --status-red-text: #721c24;
+            --primary-btn: #007bff;
+            --primary-btn-hover: #0056b3;
+            --danger-btn: #dc3545;
+            --success-btn: #28a745;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /*color: var(--text-color);*/
+            color: #6a1b9a;
+            background-color: #f3e5f5;
+            /*background-color: var(--bg-color);*/
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('assets/442.png');
+            /* Relative path */
+            background-size: cover;
+            background-position: center;
+            opacity: 0.5;
+            /* Watermark effect opacity */
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin-top: 0;
+            font-family: 'Roboto Mono', Courier, monospace;
+            /* Secret agent font */
+            color: #f4f4f9;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            /* Secret agent vibe */
+        }
+
+        /* Snowfall CSS */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 1.5em;
+            color: #fff;
+            animation: snowfall 10s linear infinite;
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-100px);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+
+        .snowflake:nth-child(odd) {
+            animation-duration: 12s;
+        }
+
+        .snowflake:nth-child(even) {
+            animation-duration: 15s;
+        }
+
+        .snowflake:nth-child(3n) {
+            animation-duration: 20s;
+        }
+
+        .snowflake:nth-child(4n) {
+            animation-duration: 18s;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .top-section {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background-color: #efe4ec;
+            /* White card background */
+            border: 1px solid #e1bee7;
+            /* Light purple border */
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Roboto Mono', Courier, monospace;
+            color: #000000;
+            /* Soft purple text */
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        button {
+            background-color: #9c27b0;
+            /* Deep purple button */
+            color: white;
+            border-radius: 4px;
+            padding: 8px 16px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            background-color: #8e24aa;
+            /* Slightly darker purple on hover */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+
+
+
+
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: url('christmas-lights.png') repeat-x;
+            background-size: contain;
+        }
+
+        .form-card {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #28a745;
+            /* Agent green */
+            color: white;
+            transition: background 0.2s, box-shadow 0.2s;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+        }
+
+        button:hover {
+            background-color: #218838;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-btn);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-btn-hover);
+        }
+
+        .btn-success {
+            background-color: var(--success-btn);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-btn);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .table-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 200px;
+            border-left: 5px solid transparent;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .game-name {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .table-status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status-green {
+            background-color: var(--status-green);
+            color: var(--status-green-text);
+            border-left-color: var(--status-green-text);
+        }
+
+        .status-yellow {
+            background-color: var(--status-yellow);
+            color: var(--status-yellow-text);
+            border-left-color: var(--status-yellow-text);
+        }
+
+        .status-red {
+            background-color: var(--status-red);
+            color: var(--status-red-text);
+            border-left-color: var(--status-red-text);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .table-actions button {
+            flex: 1;
+        }
+
+        /* Teams List */
+        .teams-list-container {
+            margin-top: 20px;
+        }
+
+        .teams-list {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .team-item {
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .match-count {
+            background: #eee;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Event Control Panel</h1>
+
+        <!-- Top Section: Quick Add -->
+        <div class="top-section">
+            <div class="card form-card">
+                <h3>Add Team</h3>
+                <form id="addTeamForm">
+                    <div class="form-group">
+                        <label for="teamName">Team Name</label>
+                        <input type="text" id="teamName" placeholder="e.g., The Avengers" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Add Team</button>
+                </form>
+            </div>
+
+            <div class="card form-card">
+                <h3>Add Table</h3>
+                <form id="addTableForm">
+                    <div class="form-group">
+                        <label for="tableName">Table Name</label>
+                        <input type="text" id="tableName" placeholder="e.g., Table 1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gameName">Game Name</label>
+                        <input type="text" id="gameName" placeholder="e.g., Jenga" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Add Table</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Middle: Tables Dashboard -->
+        <h2>Tables Dashboard</h2>
+        <div id="tablesGrid" class="dashboard-grid">
+            <!-- Tables will be injected here -->
+        </div>
+
+        <!-- Bottom: Teams List -->
+        <div class="card teams-list-container">
+            <h3>Teams List</h3>
+            <ul id="teamsList" class="teams-list">
+                <!-- Teams will be injected here -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Assign Teams Modal -->
+    <div id="assignModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">Assign Teams to <span id="assignModalTableName"></span></div>
+            <div class="modal-body">
+                <label>Team Slot 1</label>
+                <select id="assignTeam1">
+                    <option value="">(None)</option>
+                </select>
+
+                <label>Team Slot 2</label>
+                <select id="assignTeam2">
+                    <option value="">(None)</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('assignModal')">Cancel</button>
+                <button class="btn-primary" onclick="saveAssignment()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Record Result Modal -->
+    <div id="resultModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">Record Result for <span id="resultModalTableName"></span></div>
+            <div class="modal-body">
+                <p>Who won the match?</p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button id="btnWinTeam1" class="btn-primary"
+                        onclick="confirmResult(currentResultTableId, currentResultTeam1Id)">Team 1 Wins</button>
+                    <button id="btnWinTeam2" class="btn-primary"
+                        onclick="confirmResult(currentResultTableId, currentResultTeam2Id)">Team 2 Wins</button>
+                    <button class="btn-secondary" onclick="confirmResult(currentResultTableId, null)">It's a
+                        Tie</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('resultModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Model ---
+        let teams = []; // { id: 1, name: "Team A" }
+        let tables = []; // { id: 1, name: "Table 1", gameName: "Jenga", currentTeams: [teamId1, teamId2] }
+        let matches = []; // { tableId, team1Id, team2Id, winnerId, timestamp }
+
+        let nextTeamId = 1;
+        let nextTableId = 1;
+
+        // --- State for Modals ---
+        let currentAssignTableId = null;
+        let currentResultTableId = null;
+        let currentResultTeam1Id = null;
+        let currentResultTeam2Id = null;
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+        });
+
+        // --- Core Functions ---
+
+        function addTeam(name) {
+            teams.push({ id: nextTeamId++, name: name, wins: 0 });
+            render();
+        }
+
+        function addTable(name, gameName) {
+            tables.push({
+                id: nextTableId++,
+                name: name,
+                gameName: gameName,
+                currentTeams: []
+            });
+            render();
+        }
+
+        function getTeam(id) {
+            return teams.find(t => t.id === parseInt(id));
+        }
+
+        function getTable(id) {
+            return tables.find(t => t.id === parseInt(id));
+        }
+
+        // --- Rendering ---
+
+        function render() {
+            renderTables();
+            renderTeams();
+            updateSelectOptions();
+        }
+
+        function renderTables() {
+            const grid = document.getElementById('tablesGrid');
+            grid.innerHTML = '';
+
+            tables.forEach(table => {
+                const card = document.createElement('div');
+                card.className = `card table-card ${getStatusClass(table)}`;
+
+                const team1 = table.currentTeams[0] ? getTeam(table.currentTeams[0]) : null;
+                const team2 = table.currentTeams[1] ? getTeam(table.currentTeams[1]) : null;
+
+                let statusText = "No teams assigned";
+                if (team1 && !team2) statusText = `Waiting: ${team1.name}`;
+                if (!team1 && team2) statusText = `Waiting: ${team2.name}`; // Should ideally fill slot 1 first, but handle edge case
+                if (team1 && team2) statusText = `${team1.name} vs ${team2.name}`;
+
+                const isFull = team1 && team2;
+                const isEmpty = !team1 && !team2;
+
+                card.innerHTML = `
+                <div>
+                    <div class="table-header">
+                        <h3>${table.name}</h3>
+                        <span class="game-name">${table.gameName}</span>
+                    </div>
+                    <div class="table-status ${getStatusClass(table)}">
+                        ${statusText}
+                    </div>
+                </div>
+                <div class="table-actions">
+                    <button class="btn-primary" onclick="openAssignModal(${table.id})">Assign / Change</button>
+                    ${isFull ? `<button class="btn-success" onclick="openResultModal(${table.id})">Record Result</button>` : ''}
+                    ${!isEmpty ? `<button class="btn-danger" onclick="clearTable(${table.id})">Clear</button>` : ''}
+                </div>
+            `;
+                grid.appendChild(card);
+            });
+        }
+
+        function getStatusClass(table) {
+            const count = table.currentTeams.filter(id => id != null).length;
+            if (count === 0) return 'status-green';
+            if (count === 1) return 'status-yellow';
+            return 'status-red';
+        }
+
+        function renderTeams() {
+            const list = document.getElementById('teamsList');
+            list.innerHTML = '';
+            teams.forEach(team => {
+                const matchCount = matches.filter(m => m.team1Id === team.id || m.team2Id === team.id).length;
+                const li = document.createElement('li');
+                li.className = 'team-item';
+                li.innerHTML = `
+                <span>${team.name}</span>
+                <span class="match-count">${matchCount} matches | Wins: ${team.wins || 0}</span>
+            `;
+                list.appendChild(li);
+            });
+        }
+
+        function updateSelectOptions() {
+            // Updates the dropdowns in the modal, but we do this dynamically when opening the modal usually.
+            // Kept here if we want to keep them live, but openAssignModal handles it.
+        }
+
+        // --- Form Handling ---
+
+        document.getElementById('addTeamForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('teamName');
+            if (input.value.trim()) {
+                addTeam(input.value.trim());
+                input.value = '';
+            }
+        });
+
+        document.getElementById('addTableForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('tableName');
+            const gameInput = document.getElementById('gameName');
+            if (nameInput.value.trim() && gameInput.value.trim()) {
+                addTable(nameInput.value.trim(), gameInput.value.trim());
+                nameInput.value = '';
+                gameInput.value = '';
+            }
+        });
+
+        // --- Assignment Logic ---
+
+        function openAssignModal(tableId) {
+            currentAssignTableId = tableId;
+            const table = getTable(tableId);
+            document.getElementById('assignModalTableName').innerText = table.name;
+
+            const select1 = document.getElementById('assignTeam1');
+            const select2 = document.getElementById('assignTeam2');
+
+            // Populate options
+            const generateOptions = (selectedId) => {
+                let html = '<option value="">(None)</option>';
+                teams.forEach(team => {
+                    const isSelected = team.id === selectedId;
+                    html += `<option value="${team.id}" ${isSelected ? 'selected' : ''}>${team.name}</option>`;
+                });
+                return html;
+            };
+
+            select1.innerHTML = generateOptions(table.currentTeams[0]);
+            select2.innerHTML = generateOptions(table.currentTeams[1]);
+
+            document.getElementById('assignModal').classList.remove('hidden');
+        }
+
+        function saveAssignment() {
+            const tableId = currentAssignTableId;
+            const t1Val = document.getElementById('assignTeam1').value;
+            const t2Val = document.getElementById('assignTeam2').value;
+
+            const team1Id = t1Val ? parseInt(t1Val) : null;
+            const team2Id = t2Val ? parseInt(t2Val) : null;
+
+            // Validation: Cannot be same team
+            if (team1Id && team2Id && team1Id === team2Id) {
+                alert("Cannot assign the same team to both slots.");
+                return;
+            }
+
+            // Warnings
+            const table = getTable(tableId);
+            const team1 = team1Id ? getTeam(team1Id) : null;
+            const team2 = team2Id ? getTeam(team2Id) : null;
+
+            // Check 1: Team played at this table before?
+            if (team1 && hasPlayedAtTable(team1Id, tableId)) {
+                if (!confirm(`Warning: ${team1.name} has already played at ${table.name}. Continue?`)) return;
+            }
+            if (team2 && hasPlayedAtTable(team2Id, tableId)) {
+                if (!confirm(`Warning: ${team2.name} has already played at ${table.name}. Continue?`)) return;
+            }
+
+            // Check 2: Teams played each other before?
+            if (team1 && team2 && hasPlayedEachOther(team1Id, team2Id)) {
+                if (!confirm(`Warning: ${team1.name} and ${team2.name} have already played each other. Continue?`)) return;
+            }
+
+            // Save
+            table.currentTeams = [team1Id, team2Id];
+            closeModal('assignModal');
+            render();
+        }
+
+        function hasPlayedAtTable(teamId, tableId) {
+            return matches.some(m => m.tableId === tableId && (m.team1Id === teamId || m.team2Id === teamId));
+        }
+
+        function hasPlayedEachOther(t1, t2) {
+            return matches.some(m =>
+                (m.team1Id === t1 && m.team2Id === t2) ||
+                (m.team1Id === t2 && m.team2Id === t1)
+            );
+        }
+
+        function clearTable(tableId) {
+            const table = getTable(tableId);
+            if (confirm(`Clear teams from ${table.name}? No match will be recorded.`)) {
+                table.currentTeams = [];
+                render();
+            }
+        }
+
+        // --- Result Logic ---
+
+        function openResultModal(tableId) {
+            const table = getTable(tableId);
+            if (table.currentTeams.length < 2 || !table.currentTeams[0] || !table.currentTeams[1]) {
+                alert("Need 2 teams to record a result.");
+                return;
+            }
+
+            currentResultTableId = tableId;
+            currentResultTeam1Id = table.currentTeams[0];
+            currentResultTeam2Id = table.currentTeams[1];
+
+            const t1 = getTeam(currentResultTeam1Id);
+            const t2 = getTeam(currentResultTeam2Id);
+
+            document.getElementById('resultModalTableName').innerText = table.name;
+            document.getElementById('btnWinTeam1').innerText = `${t1.name} Wins`;
+            document.getElementById('btnWinTeam2').innerText = `${t2.name} Wins`;
+
+            document.getElementById('resultModal').classList.remove('hidden');
+        }
+
+        function confirmResult(tableId, winnerId) {
+            const table = getTable(tableId);
+
+            matches.push({
+                tableId: tableId,
+                team1Id: currentResultTeam1Id,
+                team2Id: currentResultTeam2Id,
+                winnerId: winnerId,
+                timestamp: new Date().toISOString()
+            });
+
+            // Increment the winner's win count
+            if (winnerId) {
+                const winnerTeam = getTeam(winnerId);
+                winnerTeam.wins = winnerTeam.wins ? winnerTeam.wins + 1 : 1;
+            }
+
+            // Clear table
+            table.currentTeams = [];
+
+            closeModal('resultModal');
+            render();
+        }
+
+        // --- Utilities ---
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Close modal on outside click
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.add('hidden');
+            }
+        }
+
+    </script>
+
+    <script>
+        // Create snowflakes dynamically using JavaScript
+        const snowflakesCount = 100; // Number of snowflakes
+        const body = document.body;
+
+        for (let i = 0; i < snowflakesCount; i++) {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.innerHTML = '❄'; // Snowflake emoji
+            snowflake.style.left = Math.random() * 100 + 'vw'; // Random horizontal position
+            snowflake.style.animationDuration = Math.random() * 10 + 10 + 's'; // Random falling speed
+            snowflake.style.opacity = Math.random();
+            snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+            body.appendChild(snowflake);
+        }
+    </script>
+
+</body>
+
+</html>
